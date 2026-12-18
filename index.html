@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FiscalPulse RTC 2027 · Auditor XML NF-e (NT 2025.002 / IBS &amp; CBS) + Classificador cClassTrib</title>
+  <meta name="description" content="Audite lotes de XML NF-e/NFC-e para a Reforma Tributária 2027 (NT 2025.002, Grupo UB gIBSCBS, CST, cClassTrib), classifique NCMs pela LC 214/2025 e simule a transição 2026-2033 100% no navegador (privacidade LGPD).">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FiscalPulse <span>RTC 2027</span></div>
+    <nav>
+      <a href="#auditor">Auditor XML</a>
+      <a href="#resultados">Relatórios</a>
+      <a href="#planos">Licenças &amp; Escritórios</a>
+    </nav>
+    <div class="privacy-pill">🔒 100% Local no Navegador (LGPD)</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Reforma Tributária 2027 · EC 132/2023 · LC 214/2025 · NT 2025.002</p>
+        <h1>Evite rejeições em bloco na NF-e e mapeie seu catálogo NCM → cClassTrib em segundos.</h1>
+        <p class="subtitle">
+          Arraste dezenas ou centenas de XMLs de NF-e/NFC-e e gere instantaneamente o diagnóstico técnico do Grupo UB
+          (<code>gIBSCBS</code>), tabela De-Para de <code>cClassTrib</code> para o ERP, simulação 2026–2033 e relatório
+          executivo white-label para entregar aos seus clientes.
+        </p>
+        <div class="hero-cta">
+          <button id="load-demo-btn" class="btn-primary">Testar com Lote Real de Demonstração (4 NF-es)</button>
+          <label class="btn-outline" for="xml-input">Selecionar Arquivos XML</label>
+          <input id="xml-input" type="file" accept=".xml" multiple hidden>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box"><strong>16 Regras</strong><span>NT 2025.002 (Grupo UB, vBC, CST, Totais, IS)</span></div>
+        <div class="stat-box"><strong>0 Uploads</strong><span>Seus XMLs nunca saem do computador</span></div>
+        <div class="stat-box"><strong>CSV + PDF</strong><span>De-Para pronto pro ERP e relatório ao cliente</span></div>
+      </div>
+    </section>
+
+    <section id="auditor" class="dropzone" tabindex="0" aria-label="Área para arrastar arquivos XML">
+      <div class="drop-inner">
+        <strong>Arraste e solte seus arquivos <code>.xml</code> de NF-e / NFC-e aqui</strong>
+        <p>ou clique em <em>Selecionar Arquivos XML</em> acima · Suporta lotes múltiplos · Processamento instantâneo em memória</p>
+      </div>
+    </section>
+
+    <section id="resultados" class="results-section" hidden>
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="findings" role="tab">Auditoria NT 2025.002 (<span id="cnt-findings">0</span>)</button>
+          <button class="tab" data-tab="catalog" role="tab">Catálogo NCM → cClassTrib (<span id="cnt-catalog">0</span>)</button>
+          <button class="tab" data-tab="simulator" role="tab">Simulador 2026–2033</button>
+          <button class="tab" data-tab="whitelabel" role="tab">Relatório White-Label (PDF/HTML)</button>
+        </div>
+        <div class="export-actions">
+          <button id="export-csv-btn" class="btn-secondary">⬇ Exportar CSV De-Para (ERP)</button>
+          <button id="export-json-btn" class="btn-secondary">⬇ JSON</button>
+        </div>
+      </div>
+
+      <div id="tab-findings" class="tab-panel active">
+        <div class="panel-controls">
+          <label>Filtrar severidade:
+            <select id="severity-filter">
+              <option value="ALL">Todas</option>
+              <option value="CRITICO">Crítico (Risco de Rejeição)</option>
+              <option value="ALTA">Alta (Risco Tributário / Pagamento Indevido)</option>
+              <option value="MEDIA">Média</option>
+              <option value="INFO">Informativo / Estratégico</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Severidade</th><th>Regra</th><th>NF / Item</th><th>Diagnóstico</th><th>Como Corrigir no ERP</th></tr>
+            </thead>
+            <tbody id="findings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-catalog" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>SKU</th><th>Descrição</th><th>NCM</th><th>Volume (BRL)</th><th>Atual XML</th><th>Sugerido LC 214</th><th>Regime / Benefício</th><th>Status</th></tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-simulator" class="tab-panel">
+        <div id="sim-summary" class="sim-summary"></div>
+        <div id="sim-chart" class="sim-chart"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ano</th><th>Marco Legal LC 214/2025</th><th>Tributos Atuais</th><th>CBS</th><th>IBS</th><th>Carga Efetiva Total</th><th>Variação vs Atual</th></tr>
+            </thead>
+            <tbody id="sim-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-whitelabel" class="tab-panel">
+        <div class="wl-card">
+          <h3>Personalizar Relatório Executivo para seu Cliente</h3>
+          <p class="muted">Escritórios contábeis utilizam este relatório imprimível (PDF) em reuniões de diagnóstico de Reforma Tributária.</p>
+          <div class="wl-grid">
+            <label>Nome do Escritório / Consultoria
+              <input id="wl-firm" type="text" value="Sua Contabilidade &amp; Consultoria Fiscal">
+            </label>
+            <label>Registro CRC (opcional)
+              <input id="wl-crc" type="text" placeholder="Ex: CRC-SP 1SP123456/O-0">
+            </label>
+            <label>Nome da Empresa Auditada (Cliente)
+              <input id="wl-client" type="text" value="Empresa Cliente Ltda">
+            </label>
+          </div>
+          <div class="wl-actions">
+            <button id="export-html-btn" class="btn-primary">Gerar e Baixar Relatório Executivo (HTML / Imprimir PDF)</button>
+            <button id="preview-html-btn" class="btn-secondary">Abrir Prévia para Impressão PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planos" class="pricing-section">
+      <h2>Planos Transparentes — Sem "Sob Consulta"</h2>
+      <p class="muted">Compare com plataformas enterprise que cobram R$ 500 a R$ 3.500/mês com fidelidade anual.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="tier">Degustação</div>
+          <div class="price">R$ 0</div>
+          <ul>
+            <li>Auditoria local de até 5 XMLs por lote</li>
+            <li>Todas as 16 regras NT 2025.002</li>
+            <li>Simulação 2026–2033 em tela</li>
+          </ul>
+        </div>
+        <div class="price-card featured">
+          <div class="tier">Licença PRO (Pagamento Único)</div>
+          <div class="price">R$ 97 <span>único</span></div>
+          <ul>
+            <li>Lotes ilimitados (Web + CLI em pastas de 10.000+ XMLs)</li>
+            <li>Exportação CSV De-Para NCM → cClassTrib para ERP</li>
+            <li>Relatório Executivo White-Label com sua marca &amp; CRC</li>
+            <li>Atualizações da tabela LC 214 inclusas em 2027</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <div class="tier">Auditoria Assistida (Serviço)</div>
+          <div class="price">R$ 497 <span>por CNPJ</span></div>
+          <ul>
+            <li>Processamento completo do último trimestre de XMLs</li>
+            <li>Dossiê executivo revisado + planilha de saneamento NCM</li>
+            <li>Reunião de entrega e plano de ação para o ERP</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    FiscalPulse RTC 2027 · Ferramenta técnica auxiliar baseada na EC 132/2023, LC 214/2025 e NT 2025.002 · Validação final deve ser revisada por profissional contábil (CRC).
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
